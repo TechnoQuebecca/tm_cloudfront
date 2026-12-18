@@ -13,6 +13,16 @@ $_EXTKEY = 'tm_cloudfront';
 $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['clearCachePostProc']['tm_cloudfront'] =
     ClearCachePostProc::class . '->clearCachePostProc';
 
+// Default log writers: every entry (info and error) goes to sys_log, as before.
+// A project replaces this by declaring its own writerConfiguration for Toumoro.TmCloudfront.
+if (!isset($GLOBALS['TYPO3_CONF_VARS']['LOG']['Toumoro']['TmCloudfront']['writerConfiguration'])) {
+    $GLOBALS['TYPO3_CONF_VARS']['LOG']['Toumoro']['TmCloudfront']['writerConfiguration'] = [
+        \TYPO3\CMS\Core\Log\LogLevel::INFO => [
+            \Toumoro\TmCloudfront\Log\Writer\SysLogWriter::class => [],
+        ],
+    ];
+}
+
 // Add caching framework garbage collection task
 $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['scheduler']['tasks'][ClearTask::class] = array(
         'extension' => 'tm_cloudfront',

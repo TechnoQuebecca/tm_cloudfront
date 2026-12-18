@@ -11,6 +11,6 @@ cloudfront {
    version = latest
    # cat=basic/enable; type=string; label=Mode(live or table)
    mode = live
-   # cat=basic/enable; type=boolean; label=Disable logger
+   # cat=basic/enable; type=boolean; label=Disable logger (deprecated: silences every entry, errors included; configure LOG.Toumoro.TmCloudfront writers instead)
    disableLog =
 }

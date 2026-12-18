@@ -76,7 +76,7 @@ class CloudFrontCacheManager
         $this->clearCache();
 
         $errorMessage = 'fileMod distributionsIds : ' . $distributionIds . ' resource identifier : ' . $resource->getIdentifier() . ' wildcard : ' . $wildcard;
-        $this->writelog(4, 0, 0, 0, $errorMessage, ["ext" => "tm_cloudfront"]);
+        $this->logInfo($errorMessage);
 
         // Reset the queue after processing for testing purposes
         $this->resetQueue();
@@ -174,8 +174,7 @@ class CloudFrontCacheManager
                     ]);
                 } catch (\Exception $e) {
                     // log error: could not create invalidation
-                    $errorMessage = 'Could not create invalidation for distribution ID ' . $distId . ': ' . $e->getMessage();
-                    $this->writelog(4, 0, 0, 0, $errorMessage, ["ext" => "tm_cloudfront"]);
+                    $this->logError('Could not create invalidation for distribution ID ' . $distId, $e);
                 }
             } else {
                 foreach ($paths as $k => $value) {
@@ -243,7 +242,7 @@ class CloudFrontCacheManager
     public function queueClearCache(int $pageId, bool $recursive = false, string|null $distributionIds = null)
     {
         $errorMessage = 'queueClearCache $pageId: ' . $pageId . ' recursive: ' . $recursive . ' distributionIds: ' . $distributionIds;
-        $this->writelog(4, 0, 0, 0, $errorMessage, ["ext" => "tm_cloudfront"]);
+        $this->logInfo($errorMessage);
 
         $wildcard = '';
         if ($recursive) {
@@ -273,12 +272,12 @@ class CloudFrontCacheManager
                 } else {
                     $this->enqueue($this->buildLink($entry, array('_language' => 0)) . $wildcard, $distributionIds);
                     $errorMessage = 'queueClearCache enque lang: 0  distributionIds: ' . $distributionIds;
-                    $this->writelog(4, 0, 0, 0, $errorMessage, ["ext" => "tm_cloudfront"]);
+                    $this->logInfo($errorMessage);
                     foreach ($languages as $k => $lang) {
                         if ($lang->getLanguageId() != 0) {
                             $this->enqueue($this->buildLink($entry, array('_language' => $lang->getLanguageId())) . $wildcard, $distributionIds);
                             $errorMessage = 'queueClearCache enque lang: ' . $lang->getLanguageId() . ' distributionIds: ' . $distributionIds;
-                            $this->writelog(4, 0, 0, 0, $errorMessage, ["ext" => "tm_cloudfront"]);
+                            $this->logInfo($errorMessage);
                         }
                     }
                 }

@@ -5,6 +5,7 @@ namespace Toumoro\TmCloudfront\Task;
 
 
 use Aws\CloudFront\CloudFrontClient;
+use Toumoro\TmCloudfront\Log\LoggerTrait;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
@@ -16,6 +17,7 @@ use TYPO3\CMS\Core\Configuration\Exception\ExtensionConfigurationPathDoesNotExis
 
 class ClearTask extends AbstractTask
 {
+    use LoggerTrait;
 
     protected array $cloudFrontConfiguration = [];
     public ?CloudFrontClient $cloudFrontClient = NULL;
@@ -102,11 +104,11 @@ class ClearTask extends AbstractTask
                     ]
                 ]
             ]);
-            $GLOBALS['BE_USER']->writelog(4, 0, 0, 0, 'successful invalidation paths :' . implode(', ', $pathsegments) . ' (' . $distId . ').', ["ext" => "tm_cloudfront"]);
+            $this->logInfo('successful invalidation paths :' . implode(', ', $pathsegments) . ' (' . $distId . ').');
             $queryBuilder->delete('tx_tmcloudfront_domain_model_invalidation')->where($queryBuilder->expr()->in('uid', $uids))->executeStatement();
         } catch (\Exception $e) {
             print_r($e->getMessage());
-            $GLOBALS['BE_USER']->writelog(4, 0, 0, 0, 'exception for invalidation paths :' . implode(', ', $pathsegments) . ' (' . $distId . ').', ["ext" => "tm_cloudfront"]);
+            $this->logError('exception for invalidation paths :' . implode(', ', $pathsegments) . ' (' . $distId . ')', $e);
         }
     }
 

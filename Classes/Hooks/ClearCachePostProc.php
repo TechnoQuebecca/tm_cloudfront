@@ -95,16 +95,9 @@ class ClearCachePostProc
             $domains = $this->cacheManager->getLanguagesDomains($uid_page);
             $distributionIds = $this->getDistributionsFromDomains($domains);
 
-            $this->writelog(
-                4,
-                0,
-                0,
-                0,
-                'clearCachePostProc cacheCmd: ' . $uid_page .
+            $this->logInfo('clearCachePostProc cacheCmd: ' . $uid_page .
                     ' distributionIds: ' . $distributionIds .
-                    ' domains: ' . implode(',', $domains),
-                ["ext" => "tm_cloudfront"]
-            );
+                    ' domains: ' . implode(',', $domains));
 
             $this->cacheManager->cacheCmd($params, $distributionIds);
         } else {
@@ -150,14 +143,7 @@ class ClearCachePostProc
                 }
             }
 
-            $this->writelog(
-                4,
-                0,
-                0,
-                0,
-                'clearCachePostProc table: ' . $table . ' distributionIds: ' . $distributionIds,
-                ["ext" => "tm_cloudfront"]
-            );
+            $this->logInfo('clearCachePostProc table: ' . $table . ' distributionIds: ' . $distributionIds);
         }
 
         $this->cacheManager->clearCache();
@@ -215,14 +201,7 @@ class ClearCachePostProc
 
         $distributionIds = $this->distributionsMapping[$domain] ?? implode(',', array_values($this->distributionsMapping));
 
-        $this->writelog(
-            4,
-            0,
-            0,
-            0,
-            'Get DistributionIds : ' . $distributionIds,
-            ["ext" => "tm_cloudfront"]
-        );
+        $this->logInfo('Get DistributionIds : ' . $distributionIds);
 
         return $distributionIds;
     }

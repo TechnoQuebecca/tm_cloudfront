@@ -47,6 +47,27 @@ This extension clears the AWS CloudFront cache based on the speaking path of a p
 4. **AWS Permissions**
    - The AWS user must have permission to invalidate CloudFront cache.
 
+5. **Logging**
+
+   The extension logs through the TYPO3 logger, component `Toumoro.TmCloudfront`:
+   - level INFO: invalidation requests and queued paths;
+   - level ERROR: failed invalidations (for example an invalid or disabled AWS key), with the AWS error code.
+
+   By default every entry goes to sys_log (`Toumoro\TmCloudfront\Log\Writer\SysLogWriter`, readable in the
+   backend Log module, CLI and scheduler included). To choose other destinations per level, declare your own
+   writers; this replaces the default:
+     ```php
+     $GLOBALS['TYPO3_CONF_VARS']['LOG']['Toumoro']['TmCloudfront']['writerConfiguration'] = [
+         // no INFO entry: informational entries are dropped
+         \TYPO3\CMS\Core\Log\LogLevel::ERROR => [
+             \Toumoro\TmCloudfront\Log\Writer\SysLogWriter::class => [],
+             \TYPO3\CMS\Core\Log\Writer\FileWriter::class => [],
+         ],
+     ];
+     ```
+   `disableLog` (deprecated) still silences every entry, errors included. Set it to 0 and configure the
+   writers instead.
+
 ## Usage
 
 - Use the "Clear Cache" button in TYPO3 to trigger CloudFront invalidation.
